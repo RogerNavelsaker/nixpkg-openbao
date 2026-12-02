@@ -15,12 +15,13 @@
     ];
   };
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
+  inputs.multiverse.url = "github:fzakaria/nixpkgs-multiverse";
 
-  outputs = { nixpkgs, ... }:
+  outputs = { multiverse, ... }:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs { inherit system; };
+      # multiverse revision 2026-10-23-3ec636362e18 is an indexed one shipping openbao 2.7.1 (tip has 2.7.3, which fails the version assertion).
+      pkgs = multiverse.multiverse.${system}.at "3ec636362e18";
       bao = pkgs.openbao;
       dumbInit = pkgs.dumb-init;
       version = "2.7.1";
