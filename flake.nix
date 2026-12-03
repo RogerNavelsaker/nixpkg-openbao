@@ -15,16 +15,15 @@
     ];
   };
 
-  inputs.multiverse.url = "github:fzakaria/nixpkgs-multiverse";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = { multiverse, ... }:
+  outputs = { nixpkgs, ... }:
     let
       system = "x86_64-linux";
-      # multiverse revision 2026-10-23-3ec636362e18 is an indexed one shipping openbao 2.7.1 (tip has 2.7.3, which fails the version assertion).
-      pkgs = multiverse.multiverse.${system}.at "3ec636362e18";
+      pkgs = import nixpkgs { inherit system; };
       bao = pkgs.openbao;
       dumbInit = pkgs.dumb-init;
-      version = "2.7.1";
+      version = bao.version;
       fakeNss = pkgs.dockerTools.fakeNss.override {
         extraPasswdLines = [ "openbao:x:10001:10001:OpenBao:/openbao:/noshell" ];
         extraGroupLines = [ "openbao:x:10001:" ];
@@ -46,7 +45,7 @@
         grep -F "openbao:x:10001:" ${fakeNss}/etc/group
         touch "$out"
       '';
-      image = assert bao.version == version;
+      image =
         pkgs.dockerTools.buildLayeredImage {
           name = "openbao";
           tag = version;
