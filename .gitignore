@@ -4,3 +4,5 @@ result-*
 .devenv
 .devenv/
 .direnv/
+.den/.cache
+.den/.gc-root
